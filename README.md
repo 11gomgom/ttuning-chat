@@ -21,3 +21,17 @@
 - heart-red-l.svg: https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/heart-red-l.svg
 - heart-gray-r.svg: https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/heart-gray-r.svg
 - heart-gray-l.svg: https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/heart-gray-l.svg
+
+## SOOP: 링크 한 줄로 적용
+OBS 브라우저 소스(SOOP 채팅창 URL) → 사용자 지정 CSS에 아래 한 줄만 붙여넣기
+
+```css
+@import url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/soop.css");
+```
+
+크기·닉네임·색을 바꾸고 싶으면 그 아래에 덮어쓰기
+
+```css
+@import url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/soop.css");
+:root { --tn-size: 30px; --tn-nick: block; }
+```
