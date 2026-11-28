@@ -5,6 +5,7 @@
 | 파일 | 용도 |
 | --- | --- |
 | [weflab.css](https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/weflab.css) | 위플랩 채팅창 (테마: 기본, 후원 표시: 이미지, 커스텀 스타일 CSS에 붙여넣기) |
+| [weflab-white.css](https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat@main/weflab-white.css) | 위플랩 · 채팅 글자 흰색 버전 |
 | [soop.css](https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/soop.css) | SOOP 채팅 (OBS 브라우저 소스 사용자 지정 CSS에 붙여넣기) |
 
 맨 위 `:root`에서 글자 크기(`--tn-size`), 닉네임 표시(`--tn-nick`), 후원 문구, 색상을 바꿀 수 있어요.
@@ -35,3 +36,11 @@ OBS 브라우저 소스(SOOP 채팅창 URL) → 사용자 지정 CSS에 아래 �
 @import url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat@main/soop.css");
 :root { --tn-size: 30px; --tn-nick: block; }
 ```
+
+## 채팅 글자 흰색 버전
+
+```css
+@import url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat@main/soop-white.css");
+```
+
+위플랩은 [weflab-white.css](https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat@main/weflab-white.css) 내용을 붙여넣기
