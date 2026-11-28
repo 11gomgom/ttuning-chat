@@ -1,0 +1,433 @@
+@import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+
+/* ==========================================================
+   뚜닝 SOOP 채팅 CSS
+   - 글꼴: 주아체 (Jua)
+   - 채팅/후원이 들어올 때 오브젝트가 뾰용! 하고 등장
+   - 후원창 상단 고양이 빼꼼 등장, 꼬리는 계속 살랑살랑
+   ========================================================== */
+
+/* ---------- 여기만 바꾸면 돼요 ---------- */
+:root {
+  --tn-size: 26px;                       /* 채팅 글자 크기 (전체 크기가 같이 커지고 작아져요) */
+  --tn-nick: none;                       /* 닉네임 표시: none = 숨김 / block = 표시 */
+  --tn-donation-suffix: "님 감사합니다!"; /* 후원창 닉네임 뒤에 붙는 문구 */
+
+  --tn-pink: #cb465a;   /* 채팅 글자색 */
+  --tn-frame: #c9485d;  /* 분홍 프레임 */
+  --tn-dark: #1f1f1f;   /* 후원 프레임 */
+  --tn-line: #1a1a1a;   /* 외곽선 */
+}
+/* ---------------------------------------- */
+
+html, body, #chat_area, .chatting-viewer {
+  background: transparent !important;
+  overflow-x: hidden !important;
+}
+
+/* 줄 자체: 여백 없이, 내용물이 여백을 가짐 (빈 줄은 0px) */
+:is(#chat_area, body) .chatting-list-item {
+  position: relative !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  font-family: 'Jua', sans-serif !important;
+  font-size: var(--tn-size) !important;
+  font-weight: 400 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+  animation: tn-enter .5s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+/* SOOP 기본 글꼴/크기 제한 덮어쓰기 */
+:is(#chat_area, body) .chatting-list-item :is(*, *::before, *::after) {
+  font-family: 'Jua', sans-serif !important;
+  font-weight: 400 !important;
+  box-sizing: border-box !important;
+}
+:is(#chat_area, body) .chatting-list-item :is(.message-container, .message-text, .msg, .donation-container, .donation-bubble, .info-box) {
+  max-width: none !important;
+  min-width: 0 !important;
+  float: none !important;
+}
+:is(#chat_area, body) #chat-bottom-preview,
+:is(#chat_area, body) .chatting-list-item .start-message,
+:is(#chat_area, body) .chatting-list-item .message-translation,
+:is(#chat_area, body) .chatting-list-item .text-translated { display: none !important; }
+
+/* 공통: 꾸밈 오브젝트 */
+:is(#chat_area, body) .chatting-list-item .message-container::before,
+:is(#chat_area, body) .chatting-list-item .message-container::after,
+:is(#chat_area, body) .chatting-list-item .message-text::before,
+:is(#chat_area, body) .chatting-list-item .message-text::after,
+:is(#chat_area, body) .chatting-list-item .message-text > .msg::before,
+:is(#chat_area, body) .chatting-list-item .message-text > .msg::after,
+:is(#chat_area, body) .chatting-list-item .message-text > .msg > .text-original::before,
+:is(#chat_area, body) .chatting-list-item .message-text > .msg > .text-original::after,
+:is(#chat_area, body) .chatting-list-item .donation-container::before,
+:is(#chat_area, body) .chatting-list-item .donation-container::after,
+:is(#chat_area, body) .chatting-list-item .donation-bubble::before,
+:is(#chat_area, body) .chatting-list-item .donation-bubble::after,
+:is(#chat_area, body) .chatting-list-item .ceremony-img::before,
+:is(#chat_area, body) .chatting-list-item .ceremony-img::after,
+:is(#chat_area, body) .chatting-list-item .info-box::before,
+:is(#chat_area, body) .chatting-list-item .info-box::after,
+:is(#chat_area, body) .chatting-list-item .info-box :is(.money, .tier_info)::before,
+:is(#chat_area, body) .chatting-list-item .info-box :is(.money, .tier_info)::after {
+  content: "";
+  position: absolute;
+  display: block;
+  z-index: 2;
+  font-size: var(--tn-size);
+  background: none center / 100% 100% no-repeat;
+  pointer-events: none;
+  animation: tn-pop .62s linear backwards;
+}
+
+/* ==========================================================
+   일반 채팅
+   ========================================================== */
+:is(#chat_area, body) .chatting-list-item .message-container {
+  position: relative !important;
+  display: block !important;
+  width: auto !important;
+  margin: .95em 2.2em .42em .72em !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+/* 닉네임 (기본 숨김, --tn-nick: block 으로 표시) */
+:is(#chat_area, body) .chatting-list-item .message-container > .username {
+  display: var(--tn-nick) !important;
+  position: absolute !important;
+  z-index: 4;
+  left: 2.8em; top: -.5em;
+  max-width: 60%;
+  margin: 0 !important;
+  padding: .12em .75em !important;
+  font-size: .5em !important;
+  line-height: 1.2 !important;
+  background: #000 !important;
+  border-radius: 99em;
+  box-shadow: 0 0 0 .1em var(--tn-line), inset 0 0 0 .12em #000, inset 0 0 0 .17em var(--tn-frame);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:is(#chat_area, body) .chatting-list-item .username button {
+  all: unset !important;
+  display: inline !important;
+}
+:is(#chat_area, body) .chatting-list-item .username .author {
+  color: #f6dce1 !important;
+  font: inherit !important;
+}
+:is(#chat_area, body) .chatting-list-item .username img,
+:is(#chat_area, body) .chatting-list-item .username [class*="badge"],
+:is(#chat_area, body) .chatting-list-item .username #badge { display: none !important; }
+
+/* 분홍 프레임 */
+:is(#chat_area, body) .chatting-list-item .message-container > .message-text {
+  position: relative !important;
+  z-index: 1;
+  display: block !important;
+  margin: 0 !important;
+  padding: .32em !important;
+  border: .045em solid var(--tn-line) !important;
+  border-radius: .16em !important;
+  background-color: var(--tn-frame) !important;
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,.07) 25%, transparent 25% 75%, rgba(255,255,255,.07) 75%),
+    linear-gradient(-45deg, rgba(255,255,255,.07) 25%, transparent 25% 75%, rgba(255,255,255,.07) 75%) !important;
+  background-size: 1.1em 1.1em !important;
+  box-shadow: inset 0 .1em 0 rgba(255,255,255,.3), inset 0 -.09em 0 rgba(70,0,15,.3) !important;
+}
+
+/* 검정 알약 + 양쪽 흰 점 */
+:is(#chat_area, body) .chatting-list-item .message-text > .msg {
+  display: block !important;
+  margin: 0 !important;
+  padding: .21em 1.15em !important;
+  min-height: 1.15em;
+  color: var(--tn-pink) !important;
+  font: inherit !important;
+  text-align: center !important;
+  word-break: keep-all !important;
+  overflow-wrap: anywhere !important;
+  border-radius: 99em !important;
+  background:
+    radial-gradient(circle at .52em 50%, #f4f4f4 .13em, #dcdcdc .19em, #4a4a4a .2em, transparent .215em),
+    radial-gradient(circle at calc(100% - .52em) 50%, #f4f4f4 .13em, #dcdcdc .19em, #4a4a4a .2em, transparent .215em),
+    #000 !important;
+  box-shadow: 0 0 0 .045em var(--tn-line), inset 0 0 0 .05em #000, inset 0 0 0 .075em var(--tn-frame) !important;
+}
+:is(#chat_area, body) .chatting-list-item .message-text .text-original { color: inherit !important; font: inherit !important; }
+:is(#chat_area, body) .chatting-list-item .message-text img { height: 1.3em !important; width: auto !important; vertical-align: middle !important; }
+
+/* 좌상단 고양이 외곽선 (프레임 뒤) */
+:is(#chat_area, body) .chatting-list-item .message-container::before,
+:is(#chat_area, body) .chatting-list-item .donation-container::after {
+  z-index: 0;
+  left: -.616em; top: -.865em;
+  width: 1.773em; height: 1.672em;
+  background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/cat-outline.png");
+  transform-origin: 70% 95%;
+  animation-delay: .12s;
+}
+/* 꼬리 (프레임 오른쪽, 살랑살랑) */
+:is(#chat_area, body) .chatting-list-item .message-container::after,
+:is(#chat_area, body) .chatting-list-item .info-box::before {
+  z-index: 0;
+  left: calc(100% - .03em); bottom: .18em;
+  width: 2.25em; height: 1.92em;
+  background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/tail.svg");
+  transform-origin: 0 84%;
+  animation: tn-pop .62s linear .28s backwards, tn-sway 2.8s ease-in-out .9s infinite;
+}
+/* 상단 중앙 박쥐 보석 */
+:is(#chat_area, body) .chatting-list-item .message-text::before {
+  left: calc(50% - .952em); top: -.585em;
+  width: 1.904em; height: .858em;
+  background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/bat.png");
+  transform-origin: 50% 80%;
+  animation-delay: .16s;
+}
+/* 우상단 빨간 하트 */
+:is(#chat_area, body) .chatting-list-item .message-text::after,
+:is(#chat_area, body) .chatting-list-item .donation-bubble::before {
+  right: -.46em; top: -.46em;
+  width: 1.18em; height: 1.08em;
+  background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/heart-red-r.svg");
+  animation-delay: .34s;
+}
+/* 우상단 회색 하트 */
+:is(#chat_area, body) .chatting-list-item .message-text > .msg::before,
+:is(#chat_area, body) .chatting-list-item .donation-bubble::after {
+  right: .72em; top: -.42em;
+  width: .8em; height: .73em;
+  background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/heart-gray-l.svg");
+  animation-delay: .26s;
+}
+/* 좌하단 빨간 하트 */
+:is(#chat_area, body) .chatting-list-item .message-text > .msg::after,
+:is(#chat_area, body) .chatting-list-item .ceremony-img::before {
+  left: -.6em; bottom: -.27em;
+  width: 1.18em; height: 1.08em;
+  background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/heart-red-l.svg");
+  animation-delay: .4s;
+}
+/* 좌하단 회색 하트 */
+:is(#chat_area, body) .chatting-list-item .message-text > .msg > .text-original::before,
+:is(#chat_area, body) .chatting-list-item .ceremony-img::after {
+  left: .4em; bottom: -.32em;
+  width: .8em; height: .73em;
+  background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/heart-gray-r.svg");
+  animation-delay: .47s;
+}
+/* 애드벌룬은 SOOP 마크업에 ceremony-img가 없어서 좌하단 하트 두 개를 한 자리에 */
+:is(#chat_area, body) .chatting-list-item .donation-container.adballoon .info-box .name::before {
+  content: "";
+  position: absolute;
+  display: block;
+  z-index: 2;
+  font-size: var(--tn-size);
+  left: -.6em; bottom: -.32em;
+  width: 1.8em; height: 1.13em;
+  background:
+    url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/heart-red-l.svg") 0 0 / 1.18em 1.08em no-repeat,
+    url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/heart-gray-r.svg") 1em 100% / .8em .73em no-repeat;
+  pointer-events: none;
+  transform-origin: 30% 60%;
+  animation: tn-pop .62s linear .4s backwards;
+}
+/* 우하단 작은 고양이 */
+:is(#chat_area, body) .chatting-list-item .message-text > .msg > .text-original::after,
+:is(#chat_area, body) .chatting-list-item .info-box::after {
+  right: .35em; bottom: -.15em;
+  width: 1.15em; height: 1em;
+  background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/small-cat.svg");
+  transform-origin: 50% 100%;
+  animation-delay: .54s;
+}
+
+/* ==========================================================
+   후원 (별풍선 / 애드벌룬 / 스티커 등)
+   ========================================================== */
+:is(#chat_area, body) .chatting-list-item .donation-container {
+  position: relative !important;
+  display: block !important;
+  width: auto !important;
+  margin: 1.55em 2.2em .5em .72em !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* 빼꼼 고양이 (프레임 뒤에서 뾰용!) */
+:is(#chat_area, body) .chatting-list-item .donation-container::before {
+  z-index: 0;
+  left: calc(50% - 1.81em); top: -1.4em;
+  width: 3.62em; height: 1.81em;
+  background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/peek-cat.png");
+  transform-origin: 50% 100%;
+  animation: tn-peek .95s linear .3s backwards;
+}
+
+/* 어두운 프레임 */
+:is(#chat_area, body) .chatting-list-item .donation-bubble {
+  position: relative !important;
+  z-index: 1;
+  display: block !important;
+  width: auto !important; min-height: 0 !important;
+  margin: 0 !important;
+  padding: .32em !important;
+  border: .045em solid var(--tn-frame) !important;
+  border-radius: .16em !important;
+  background-color: var(--tn-dark) !important;
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,.07) 25%, transparent 25% 75%, rgba(255,255,255,.07) 75%),
+    linear-gradient(-45deg, rgba(255,255,255,.07) 25%, transparent 25% 75%, rgba(255,255,255,.07) 75%) !important;
+  background-size: .75em .75em !important;
+  box-shadow: 0 0 0 .03em var(--tn-line), inset 0 .1em 0 rgba(255,255,255,.12), inset 0 -.09em 0 rgba(0,0,0,.35) !important;
+  color: var(--tn-line) !important;
+  text-align: center !important;
+}
+/* 후원 이미지 등은 숨김 (꾸밈 자리로만 사용) */
+:is(#chat_area, body) .chatting-list-item .donation-bubble > :not(.info-box):not(.ceremony-img),
+:is(#chat_area, body) .chatting-list-item .ceremony-img > * { display: none !important; }
+:is(#chat_area, body) .chatting-list-item .ceremony-img {
+  position: static !important;
+  display: block !important;
+  width: auto !important; height: 0 !important;
+  margin: 0 !important; padding: 0 !important;
+  border: 0 !important; background: none !important;
+}
+
+/* 분홍 안쪽 판 + 양쪽 흰 점 */
+:is(#chat_area, body) .chatting-list-item .info-box {
+  position: static !important;
+  display: flex !important;
+  width: auto !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: .36em 1.25em .55em !important;
+  border-radius: 1.3em !important;
+  background:
+    radial-gradient(circle at .52em 50%, #f4f4f4 .13em, #dcdcdc .175em, var(--tn-line) .185em .21em, transparent .22em),
+    radial-gradient(circle at calc(100% - .52em) 50%, #f4f4f4 .13em, #dcdcdc .175em, var(--tn-line) .185em .21em, transparent .22em),
+    var(--tn-frame) !important;
+  box-shadow: 0 0 0 .04em var(--tn-line), inset 0 0 0 .055em var(--tn-frame), inset 0 0 0 .075em var(--tn-line) !important;
+}
+/* "별풍선 100개" 라벨 */
+:is(#chat_area, body) .chatting-list-item .info-box .money {
+  order: 1;
+  position: relative !important;
+  display: inline-block !important;
+  margin: 0 0 .55em !important;
+  padding: .13em 2.35em !important;
+  font: inherit !important;
+  font-size: .66em !important;
+  color: var(--tn-frame) !important;
+  white-space: nowrap;
+  background: #000 !important;
+  border-radius: 99em !important;
+  box-shadow: 0 0 0 .07em var(--tn-line), inset 0 0 0 .08em #000, inset 0 0 0 .115em var(--tn-frame) !important;
+}
+/* 구독: "구독 n개월" 라벨을 같은 모양으로, 뒤따르는 금액은 작은 글씨로 */
+:is(#chat_area, body) .chatting-list-item .info-box .tier_info {
+  order: 1;
+  position: relative !important;
+  display: inline-block !important;
+  margin: 0 0 .55em !important;
+  padding: .13em 2.35em !important;
+  font-size: .66em !important;
+  color: var(--tn-frame) !important;
+  white-space: nowrap;
+  background: #000 !important;
+  border-radius: 99em !important;
+  box-shadow: 0 0 0 .07em var(--tn-line), inset 0 0 0 .08em #000, inset 0 0 0 .115em var(--tn-frame) !important;
+}
+:is(#chat_area, body) .chatting-list-item .info-box .tier_info ~ .money {
+  order: 3;
+  margin: .25em 0 0 !important;
+  padding: 0 !important;
+  font-size: .5em !important;
+  color: var(--tn-line) !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+:is(#chat_area, body) .chatting-list-item .info-box .tier_info ~ .money::before,
+:is(#chat_area, body) .chatting-list-item .info-box .tier_info ~ .money::after { display: none !important; }
+:is(#chat_area, body) .chatting-list-item .info-box :is(.money, .tier_info) br { display: none; }
+:is(#chat_area, body) .chatting-list-item .info-box .tier_info em { font-style: normal !important; color: inherit !important; }
+:is(#chat_area, body) .chatting-list-item .info-box .money em {
+  font: inherit !important; font-style: normal !important; color: inherit !important;
+}
+:is(#chat_area, body) .chatting-list-item .info-box :is(.money, .tier_info)::before,
+:is(#chat_area, body) .chatting-list-item .info-box :is(.money, .tier_info)::after {
+  top: calc(50% - .448em);
+  width: 1.271em; height: .839em;
+  transform-origin: 75% 55%;
+  animation-delay: .22s;
+}
+:is(#chat_area, body) .chatting-list-item .info-box :is(.money, .tier_info)::before { left: -1.02em; background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/wing-left.png"); }
+:is(#chat_area, body) .chatting-list-item .info-box :is(.money, .tier_info)::after  { right: -1.02em; background-image: url("https://cdn.jsdelivr.net/gh/11gomgom/ttuning-chat/img/wing-right.png"); transform-origin: 25% 55%; }
+
+/* 후원자 닉네임 + 문구 */
+:is(#chat_area, body) .chatting-list-item .info-box .name {
+  all: unset;
+  order: 2;
+  display: block !important;
+  font: inherit !important;
+  font-size: .8em !important;
+  color: var(--tn-line) !important;
+  text-align: center !important;
+  word-break: keep-all !important;
+  overflow-wrap: anywhere !important;
+}
+:is(#chat_area, body) .chatting-list-item .info-box .name::after { content: var(--tn-donation-suffix); }
+
+/* 팬클럽 가입 등 시스템 알림 */
+:is(#chat_area, body) .chatting-list-item .system-message {
+  display: table !important;
+  margin: .3em auto !important;
+  padding: .18em .9em !important;
+  font: inherit !important;
+  font-size: .6em !important;
+  color: #f6dce1 !important;
+  background: #000 !important;
+  border-radius: 99em !important;
+  box-shadow: 0 0 0 .08em var(--tn-line), inset 0 0 0 .1em #000, inset 0 0 0 .14em var(--tn-frame) !important;
+}
+:is(#chat_area, body) .chatting-list-item .system-message * { font: inherit !important; color: inherit !important; margin: 0 !important; }
+
+/* ==========================================================
+   애니메이션
+   ========================================================== */
+@keyframes tn-enter {
+  0%   { opacity: 0; transform: translateY(.5em) scale(.85); }
+  60%  { opacity: 1; transform: translateY(-.06em) scale(1.02); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes tn-pop {            /* 뾰용! */
+  0%   { opacity: 0; transform: scale(0); }
+  40%  { opacity: 1; transform: scale(1.3); animation-timing-function: ease-in-out; }
+  62%  { transform: scale(.84); animation-timing-function: ease-in-out; }
+  80%  { transform: scale(1.08); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes tn-peek {           /* 빼꼼 뾰용! */
+  0%   { opacity: 0; transform: translateY(80%) scale(.8, .6); }
+  12%  { opacity: 1; }
+  45%  { transform: translateY(-14%) scale(.92, 1.12); animation-timing-function: ease-in-out; }
+  65%  { transform: translateY(4%) scale(1.08, .9); animation-timing-function: ease-in-out; }
+  82%  { transform: translateY(-3%) scale(.98, 1.03); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes tn-sway {           /* 살랑살랑 */
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(4deg); }
+  75%      { transform: rotate(-3.5deg); }
+}
